@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WellPlay · 玩家席</title>
+  <link rel="stylesheet" href="/view.css">
+  <script defer src="/player.js"></script>
+</head>
+<body>
+  <header class="masthead"><span class="brand">Well<span>Play</span></span><span id="player-status" class="status" role="status">连接中</span></header>
+  <main>
+    <section class="case"><div><h1 id="role-name">玩家席</h1><p>无间旅途</p></div></section>
+    <div id="player-error" class="error" role="alert" hidden></div>
+    <div class="player-layout">
+      <section class="panel player-book" id="role-book" hidden>
+        <details id="book-details" open>
+          <summary>我的角色本</summary>
+          <div id="script" class="script"></div>
+          <button id="ready" type="button" class="primary">我已读完</button>
+        </details>
+        <div id="seat-status" class="seat-grid"></div>
+      </section>
+      <section class="panel conversation" id="player-table" hidden>
+        <div class="panel-head"><h2>对局消息</h2></div>
+        <div id="player-feed" class="feed" tabindex="0" aria-label="对局消息"></div>
+        <form id="player-form" class="player-form" hidden>
+          <h2 id="turn-status">轮到你发言</h2>
+          <label for="message">你想说的话</label>
+          <textarea id="message" rows="4" maxlength="8000"></textarea>
+          <div class="launch">
+            <label>发送至<select id="audience"></select></label>
+            <label id="addressed-label">公开点名<select id="addressed"></select></label>
+            <label class="observer"><input type="checkbox" id="reply-request"> 请对方回应</label>
+          </div>
+          <div class="launch">
+            <button type="submit" class="primary">提交</button>
+            <button type="button" id="skip">跳过</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
