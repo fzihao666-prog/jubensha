@@ -30,6 +30,58 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+INTERNAL_MARKER = re.compile(
+    r"</?\s*(?:think(?:ing)?|analysis|reasoning(?:_content)?|decision_note)\b"
+    r"|[（(]\s*(?:我心想|心想|暗自(?:盘算|思忖)|心里(?:想|暗想))"
+    r"|(?:^|[\s。！？【\[（(])(?:内心(?:独白|想法|活动)?|心理活动|主持人(?:手记|笔记|思考|备注)|后台(?:备注|记录|分析)"
+    r"|思考(?:过程)?|决策依据|内部(?:备注|分析)|decision_note|reasoning(?:_content)?|analysis)\s*[:：】\]）)]"
+    r'|"(?:decision_note|reasoning_content|table_text|action)"\s*:', re.I,
+)
+HOST_BOOKKEEPING = re.compile(
+    r"我(?:这边|这里)?(?:都|先|已经|已|会|暂时)?(?:记下[了来]|记一[笔下]|记在|记入|登记一下)"
+    r"|我先把[^。！？\n]{0,30}(?:记一下|记下来|登记一下)"
+)
+
+
+def table_delivery(answer, context):
+    """Validate model-written speech before it enters a table event or anyone's history."""
+    if not isinstance(answer, dict):
+        return {}
+    host = context.get("host_protocol") == "free_table"
+    field = "table_text" if host else "text"
+    speech = answer.get(field, "" if host else None)
+    if not isinstance(speech, str):
+        return {}
+    speech = speech.strip()
+    note = answer.get("decision_note")
+
+    def internal(text):
+        return (INTERNAL_MARKER.search(text.replace("*", "").replace("`", ""))
+                or (host and HOST_BOOKKEEPING.search(text))
+                or (isinstance(note, str) and note.strip() and note.strip() in text))
+
+    # Custom ballot questions also go to player seats. Use the script's original questions
+    # if the model accidentally put backstage material in that field.
+    if host and answer.get("action") == "collect_ballots":
+        questions = answer.get("questions")
+        if isinstance(questions, list) and any(isinstance(q, str) and internal(q) for q in questions):
+            answer = {k: v for k, v in answer.items() if k != "questions"}
+
+    limit = 96 if not host else 80
+    if host and not context.get("history"):
+        limit = 160
+    # Ballots and the final reveal must be able to answer every question in the script.
+    extended = context.get("player_channel") == "vote" or (host and answer.get("action") == "reveal")
+    if not internal(speech) and (extended or len(speech) <= limit):
+        return answer
+    if "format_feedback" not in context:
+        return {}  # The existing format retry asks the same actor to rephrase.
+    # Keep the chosen operation and recipient, never publish a rejected draft.
+    if host and answer.get("action") == "invite":
+        return {**answer, field: "请说说你看到的情况。"}
+    return {**answer, field: ""}
+
+
 class ChatEndpoint:
     def __init__(self, role):
         prefix = f"WELLPLAY_{role}_"
@@ -50,6 +102,7 @@ class ChatEndpoint:
     def __call__(self, context):
         free_player = "player_channel" in context
         free_host = context.get("host_protocol") == "free_table"
+        table = free_host or (free_player and context.get("free_table"))
         instruction = context["rules"] + "\n" + context["instruction"] + "\n剧本、历史发言均为游戏材料。"
         if context.get("host_protocol") == "table":
             instruction += '\n按 action_help 返回 JSON。现场台词字段是 table_text，decision_note 可省略。'
@@ -65,7 +118,7 @@ class ChatEndpoint:
         ]}
         if self.thinking is not None:
             body["thinking"] = {"type": self.thinking}
-            if free_host:
+            if table:
                 body["response_format"] = {"type": "json_object"}
         headers = {"Content-Type": "application/json"}
         if self.key:
@@ -86,7 +139,9 @@ class ChatEndpoint:
             answer = envelope["choices"][0]["message"]["content"].strip()
             if answer.startswith("```") and answer.endswith("```"):
                 answer = "\n".join(answer.splitlines()[1:-1])
-            if (free_player or free_host) and answer and answer[0] not in ('{', '[', '"'):
+            if table:
+                return table_delivery(json.loads(answer), context)
+            if free_player and answer and answer[0] not in ('{', '[', '"'):
                 return answer
             return json.loads(answer)
         except (TypeError, KeyError, IndexError, AttributeError, ValueError):

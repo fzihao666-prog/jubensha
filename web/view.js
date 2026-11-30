@@ -71,7 +71,7 @@ function draw(events, complete) {
     }
   }
   if (!events.length) feed.append(node("p", selected ? "等待第一条对局消息。" :
-    "开始一局，或从左侧选择已有对局。", "empty"));
+    "开始一局，或在「对局记录」中选择已有对局。", "empty"));
   if (!cardCount) cards.append(node("p", "主持人发卡后，原文会出现在这里。", "empty"));
   el("count").textContent = `${events.length} 条消息`;
   el("card-count").textContent = `${cardCount} 张`;

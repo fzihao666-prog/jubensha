@@ -103,6 +103,7 @@
   }
   get("lobby-toggle").addEventListener("click", () => {
     panel.hidden = !panel.hidden;
+    get("lobby-toggle").setAttribute("aria-expanded", String(!panel.hidden));
     if (!panel.hidden) refresh();
   });
   form.addEventListener("submit", event => {

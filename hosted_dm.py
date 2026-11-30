@@ -26,7 +26,7 @@ ACTION_HELP = {
 }
 
 DELIVERY = (
-    '直接输出要说的话。公开点名可用 {"to":"角色名","text":"…"}，'
+    '用 JSON 对象投递台词，例如 {"text":"我九点回了房间。"}。公开点名可用 {"to":"角色名","text":"…"}，'
     '想请该玩家直接回答可加 "reply":true；私信加 "private":true。主持人为 "DM"，全桌为 "all"。'
     '你可以在任何轮选择受众。没有内容可用 {"text":""}。'
 )
@@ -80,11 +80,15 @@ class HostedGame:
             if accepted:
                 break
             if "player_channel" in context:
-                context["format_feedback"] = "消息无法投递。请用自然语言或投递对象回答。"
+                context["format_feedback"] = (
+                    '上一条未投递。只输出 JSON，text 写角色说出口的一两句，省去旁白和内心备注。'
+                    '日常发言压到 60 字内；投票逐题简答。没有新内容可用 {"text":""}。'
+                )
             else:
                 context["format_feedback"] = (
                     '上一条消息没有投递。请把发言或操作重写成一个 JSON 对象，'
-                    '普通发言用 action: say 和 table_text，其他操作参考 action_help。不要输出 DSML。'
+                    '操作和受众按原意保留，table_text 只写简短现场台词，日常控制在 60 字内。'
+                    '登记、分析和计划留在 decision_note；单纯执行操作可以省略台词。'
                 )
         else:
             answer = {"text": ""} if "player_channel" in context else {"action": "invalid"}

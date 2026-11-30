@@ -14,6 +14,8 @@ python -X utf8 -B .\hosted_web.py --port 8766
 
 真实模型对局从启动进程的环境读取设置。为 `WELLPLAY_DM_URL`、`WELLPLAY_DM_MODEL`、`WELLPLAY_DM_KEY` 配置主持端，有 AI 玩家时也配置 `WELLPLAY_PLAYER_URL`、`WELLPLAY_PLAYER_MODEL`、`WELLPLAY_PLAYER_KEY`。URL 为兼容 Chat Completions 的完整请求地址。密钥通过本机环境配置。运行生成的 `hosted_runs/` 含对局记录，请按参与者的访问范围保管。
 
+macOS 上已将 DeepSeek 密钥保存到登录钥匙串（服务 `jubensha.local.deepseek`，账户 `wellplay`）时，可以用 `python3 -B hosted_web.py --deepseek --port 8766` 启动。这个选项为主持人和 AI 玩家同时设置 `deepseek-v4-flash`。
+
 ## 上游项目 PLAYER*
 
 The original code and datasets come from the [PLAYER* project](https://github.com/alickzhu/PLAYER), associated with **[PLAYER*: Enhancing LLM-based Multi-Agent Communication and Interaction in Murder Mystery Games](https://arxiv.org/abs/2404.17662)**.

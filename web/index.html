@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6f0">
   <title>WellPlay · 无间旅途观战台</title>
   <link rel="stylesheet" href="/view.css">
   <script defer src="/view.js"></script>
@@ -10,20 +11,46 @@
 </head>
 <body>
   <header class="masthead">
-    <a class="brand" href="/">Well<span>Play</span></a>
-    <span class="top-label">AI 剧本杀观战台</span>
-    <span id="status" class="status" role="status">连接中</span>
+    <div class="bar">
+      <a class="brand" href="/"><span class="mark" aria-hidden="true">W</span>WellPlay</a>
+      <span class="brand-sub">推理剧场</span>
+      <nav aria-label="页内导航"><a href="#game">游戏大厅</a><a href="#watch">对局观战</a></nav>
+    </div>
   </header>
-  <main>
-    <section class="case">
-      <div><h1>无间旅途</h1><p>AI 主持人 · 四人桌 · 支持真人和 AI 混合入座</p></div>
-      <div class="launch">
-        <button id="lobby-toggle" type="button">真人入座</button>
-        <button id="demo" type="button" class="primary">开始离线演示</button>
-        <button id="live" type="button">开始真实模型对局</button>
-        <button id="stop" type="button" hidden>结束本局</button>
+  <main id="game">
+    <section class="hero" aria-labelledby="case-title">
+      <div>
+        <p class="meta">封闭式剧本　·　4 人　·　3 幕 6 轮</p>
+        <h1 id="case-title">无间旅途</h1>
+        <p>清晨五点，英国一家酒店。四位同行者留下各自的口供，试图还原刘导游遇害的那一夜。</p>
       </div>
     </section>
+    <div class="lobby-layout">
+      <section class="panel cast" aria-labelledby="cast-title">
+        <h2 id="cast-title">本案角色</h2>
+        <ul class="portraits">
+          <li><img src="/images/zhou-ming.webp" width="55" height="55" alt=""><div><strong>周明</strong><small>45 岁 · 商人</small></div></li>
+          <li><img src="/images/bai-duyun.webp" width="55" height="55" alt=""><div><strong>柏渡昀</strong><small>22 岁 · 医学生</small></div></li>
+          <li><img src="/images/su-ning.webp" width="55" height="55" alt=""><div><strong>苏柠</strong><small>21 岁 · 钢琴专业学生</small></div></li>
+          <li><img src="/images/lin-keke.webp" width="55" height="55" alt=""><div><strong>蔺可可</strong><small>30 岁 · 大学教师</small></div></li>
+        </ul>
+      </section>
+      <section class="panel entry" aria-labelledby="entry-title">
+        <div class="entry-head">
+          <h2 id="entry-title">入席游戏</h2>
+          <span id="status" class="status" role="status">连接中</span>
+        </div>
+        <p>由 AI 主持。为真人选择角色，其余座位由 AI 补齐。</p>
+        <button id="lobby-toggle" type="button" class="primary" aria-controls="lobby-panel" aria-expanded="false">真人入座</button>
+        <div class="watch-options">
+          <div class="entry-head"><h3>纯 AI 观战</h3><a href="#watch">查看对局</a></div>
+          <div class="launch">
+            <button id="demo" type="button">开始离线演示</button>
+            <button id="live" type="button">开始真实模型对局</button>
+          </div>
+        </div>
+      </section>
+    </div>
     <section id="lobby-panel" class="panel lobby" hidden>
       <div class="lobby-head"><h2>真人大厅</h2><span id="lobby-summary" role="status"></span></div>
       <form id="lobby-form">
@@ -39,6 +66,10 @@
       <p id="lobby-error" class="error" role="alert" hidden></p>
     </section>
     <div id="error" class="error" role="alert" hidden></div>
+    <div class="watch-head" id="watch">
+      <h2>对局观战</h2>
+      <button id="stop" type="button" hidden>结束本局</button>
+    </div>
     <section class="workspace" aria-label="对局观战">
       <aside class="panel route">
         <label for="matches">对局记录</label>
@@ -55,7 +86,7 @@
       <section class="panel conversation">
         <div class="panel-head"><h2>对局实录</h2><span id="count">0 条消息</span></div>
         <div class="feed" id="feed" tabindex="0" aria-label="对局消息">
-          <p class="empty">开始一局，或从左侧选择已有对局。</p>
+          <p class="empty">开始一局，或在「对局记录」中选择已有对局。</p>
         </div>
       </section>
       <aside class="panel evidence">

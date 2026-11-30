@@ -22,6 +22,9 @@ ASSETS = {"/": ("index.html", "text/html"), "/view.css": ("view.css", "text/css"
           "/view.js": ("view.js", "text/javascript"),
           "/play": ("player.html", "text/html"), "/player.js": ("player.js", "text/javascript"),
           "/lobby.js": ("lobby.js", "text/javascript")}
+for image in ("hotel", "zhou-ming", "bai-duyun", "su-ning", "lin-keke"):
+    path = f"images/{image}.webp"
+    ASSETS[f"/{path}"] = (path, "image/webp")
 RUN_ID = re.compile(r"\d{8}-\d{6}-[0-9a-f]{8}")
 
 
@@ -188,7 +191,7 @@ class Handler(BaseHTTPRequestHandler):
         if not isinstance(data, bytes):
             data = json.dumps(data, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
-        self.send_header("Content-Type", f"{mime}; charset=utf-8")
+        self.send_header("Content-Type", mime if mime.startswith("image/") else f"{mime}; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -302,13 +305,33 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+def configure_deepseek():
+    key = subprocess.check_output(
+        ["/usr/bin/security", "find-generic-password", "-s", "jubensha.local.deepseek",
+         "-a", "wellplay", "-w"], text=True, stderr=subprocess.DEVNULL,
+    ).strip()
+    if not key:
+        raise ValueError("DeepSeek 密钥为空")
+    for role in ("DM", "PLAYER"):
+        prefix = f"WELLPLAY_{role}_"
+        os.environ[prefix + "URL"] = "https://api.deepseek.com/chat/completions"
+        os.environ[prefix + "MODEL"] = "deepseek-v4-flash"
+        os.environ[prefix + "KEY"] = key
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--repo", type=Path, default=ROOT)
     parser.add_argument("--runs-dir", type=Path)
+    parser.add_argument("--deepseek", action="store_true", help="从 macOS 钥匙串读取密钥，为 DM 和 AI 玩家启用 DeepSeek Flash")
     parser.add_argument("--lan", type=IPv4Address, help="允许同一局域网加入，填写本机局域网 IPv4")
     args = parser.parse_args()
+    if args.deepseek:
+        try:
+            configure_deepseek()
+        except (OSError, subprocess.CalledProcessError, ValueError):
+            parser.error("无法读取 macOS 钥匙串中的 DeepSeek 密钥（服务 jubensha.local.deepseek，账户 wellplay）。")
     repo = args.repo.resolve()
     bind = "0.0.0.0" if args.lan else "127.0.0.1"
     with ThreadingHTTPServer((bind, args.port), Handler) as server:

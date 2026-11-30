@@ -3,14 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6f0">
   <title>WellPlay · 玩家席</title>
   <link rel="stylesheet" href="/view.css">
   <script defer src="/player.js"></script>
 </head>
 <body>
-  <header class="masthead"><span class="brand">Well<span>Play</span></span><span id="player-status" class="status" role="status">连接中</span></header>
+  <header class="masthead">
+    <div class="bar">
+      <span class="brand"><span class="mark" aria-hidden="true">W</span>WellPlay</span>
+      <span class="brand-sub">推理剧场</span>
+      <span id="player-status" class="status" role="status">连接中</span>
+    </div>
+  </header>
   <main>
-    <section class="case"><div><h1 id="role-name">玩家席</h1><p>无间旅途</p></div></section>
+    <section class="hero player-hero" aria-labelledby="role-name">
+      <div><p class="meta">无间旅途　·　玩家席</p><h1 id="role-name">玩家席</h1></div>
+    </section>
     <div id="player-error" class="error" role="alert" hidden></div>
     <div class="player-layout">
       <section class="panel player-book" id="role-book" hidden>
