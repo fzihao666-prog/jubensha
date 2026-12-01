@@ -360,7 +360,15 @@ def main(run_game):
 
                 result = run_game(args.script_dir, cache.wrap(dm), cache.wrap(player),
                                   record=record, structured_votes=True)
-            (folder / "trace.partial.jsonl").replace(folder / "trace.jsonl")
+            # A Windows observer can still have the partial trace open at game end.
+            for attempt in range(8):
+                try:
+                    (folder / "trace.partial.jsonl").replace(folder / "trace.jsonl")
+                    break
+                except PermissionError:
+                    if attempt == 7:
+                        raise
+                    time.sleep(.03)
             public = [e for e in result["events"] if e["target"] == "all"]
             write_json(folder / "public.json", public)
             if not args.host_book:

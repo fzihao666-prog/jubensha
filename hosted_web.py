@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -165,12 +166,19 @@ class MatchManager:
                 return None
         except (OSError, ValueError):
             return None
-        for name in ("trace.jsonl", "trace.partial.jsonl", "trace.jsonl"):
-            try:
-                source = (folder / name).read_text(encoding="utf-8")
-                break
-            except FileNotFoundError:
-                source = ""
+        source = ""
+        for attempt in range(5):
+            for name in ("trace.jsonl", "trace.partial.jsonl"):
+                try:
+                    source = (folder / name).read_text(encoding="utf-8")
+                    break
+                except (FileNotFoundError, PermissionError):
+                    continue
+            else:
+                if attempt < 4:
+                    time.sleep(.02)
+                continue
+            break
         records = []
         for line in source.splitlines():
             try:
